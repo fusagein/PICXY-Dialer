@@ -28,7 +28,8 @@ class DialerLogicTest {
         assertTrue(DialerLogic.matchesQuery("", "Alice", "123"))
         assertTrue(DialerLogic.matchesQuery("  ", "Alice", "123"))
         assertTrue(DialerLogic.matchesQuery("ali", "Alice", "123"))
-        assertTrue(DialerLogic.matchesQuery("123", "Alice", "+1 (23)"))
+        assertTrue(DialerLogic.matchesQuery("23", "Alice", "+1 (23)"))
+        assertTrue(DialerLogic.matchesQuery("123", "Alice", "12345"))
         assertFalse(DialerLogic.matchesQuery("bob", "Alice", "123"))
     }
 }
