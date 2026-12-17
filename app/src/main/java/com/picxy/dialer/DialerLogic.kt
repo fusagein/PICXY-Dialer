@@ -58,6 +58,10 @@ object DialerFormat {
                 return "0" + body.take(3) + " " + body.drop(3).take(3) + " " + body.drop(6)
             }
         }
-        return d.chunked(3).joinToString(" ")
+        // 3-3-rest grouping: "9123456789" → "912 345 6789", "12345" → "123 45"
+        if (d.length <= 3) return d
+        val head = d.take(3)
+        val rem = d.drop(3)
+        return if (rem.length <= 3) "$head $rem" else "$head ${rem.take(3)} ${rem.drop(3)}"
     }
 }
