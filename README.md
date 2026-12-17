@@ -11,6 +11,7 @@ Part of the **PICXY Suite** (`Communication`) — a 100% native minimalist Andro
 - **Contacts**: full `ContactsContract` list with letter headers and instant call
 - Guided **runtime permissions** for contacts, call log & phone
 - Built, tested, linted, and signed 100% on GitHub Actions
+- **Formatted dialpad, favorites & default-dialer role** — smart number grouping, starred contacts, RoleManager shortcut
 
 ---
 
@@ -26,3 +27,16 @@ Part of the **PICXY Suite** (`Communication`) — a 100% native minimalist Andro
 | Secondary White | `#EDEDE8` |
 | Soft White | `#E3E3DC` |
 
+## 🏗 Architecture
+Compose dialpad + recents + contacts over CallLog/ContactsContract providers; formatting, search and duration logic live in `DialerLogic` (unit-tested).
+
+## 🔐 Permissions
+- `android.permission.READ_CONTACTS`
+- `android.permission.READ_CALL_LOG`
+- `android.permission.CALL_PHONE`
+
+All permissions are requested at runtime with an explanation; nothing is uploaded — every operation is local to the device.
+
+## ✅ Testing
+- `./gradlew testDebugUnitTest` — number formatting, contact search, call duration — pure JVM, no device needed.
+- CI on every push: debug + release assemble, `bundleRelease`, non-blocking osv-scanner dependency report, and SHA-256 checksums published with the GitHub release.

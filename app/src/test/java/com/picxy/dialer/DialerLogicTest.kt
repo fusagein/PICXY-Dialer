@@ -32,4 +32,23 @@ class DialerLogicTest {
         assertTrue(DialerLogic.matchesQuery("123", "Alice", "12345"))
         assertFalse(DialerLogic.matchesQuery("bob", "Alice", "123"))
     }
+
+    @Test
+    fun formatNumber_nationalAndShort() {
+        assertEquals("912 345 6789", DialerFormat.formatNumber("9123456789"))
+        assertEquals("0912 345 6789", DialerFormat.formatNumber("09123456789"))
+        assertEquals("123 45", DialerFormat.formatNumber("12345"))
+        assertEquals("12", DialerFormat.formatNumber("12"))
+    }
+
+    @Test
+    fun formatNumber_ussdUntouched() {
+        assertEquals("*880#", DialerFormat.formatNumber("*880#"))
+    }
+
+    @Test
+    fun formatNumber_internationalKeepsPlus() {
+        val s = DialerFormat.formatNumber("+3161234567")
+        assertTrue(s.startsWith("+31"), s)
+    }
 }
