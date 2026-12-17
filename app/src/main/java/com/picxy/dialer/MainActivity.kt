@@ -260,7 +260,7 @@ fun DialerApp() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0x99000000))
+                    .background(PicxyColors.PureBlack.copy(alpha = 0.6f))
                     .clickable { showRationale = false },
                 contentAlignment = Alignment.Center
             ) {
