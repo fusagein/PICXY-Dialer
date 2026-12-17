@@ -226,7 +226,7 @@ fun DialerApp() {
                             .clip(RoundedCornerShape(12.dp))
                             .background(PicxyColors.SurfaceElevated)
                             .clickable {
-                                runCatching { roleLauncher.launch(roleManager.getRoleRequestIntent(RoleManager.ROLE_DIALER)) }
+                                runCatching { roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)) }
                             }
                             .padding(horizontal = 12.dp, vertical = 7.dp)
                     ) {
