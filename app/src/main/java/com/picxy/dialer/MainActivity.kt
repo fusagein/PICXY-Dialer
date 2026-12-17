@@ -35,6 +35,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -372,7 +374,7 @@ private fun Recents(onCall: (String) -> Unit) {
                     }
                     if (call.duration > 0) {
                         Text(
-                            "${call.duration / 60}m ${call.duration % 60}s",
+                            DialerLogic.formatCallDuration(call.duration),
                             style = MaterialTheme.typography.labelSmall,
                             color = PicxyColors.TextMuted
                         )
@@ -387,18 +389,43 @@ private fun Recents(onCall: (String) -> Unit) {
 private fun ContactsList(onCall: (String) -> Unit) {
     val context = LocalContext.current
     var contacts by remember { mutableStateOf<List<ContactItem>>(emptyList()) }
+    var query by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
         contacts = withContext(Dispatchers.IO) {
             if (hasPerm(context, Manifest.permission.READ_CONTACTS)) loadContacts(context) else emptyList()
         }
     }
-    if (contacts.isEmpty()) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("No contacts", color = PicxyColors.TextMuted, style = MaterialTheme.typography.bodyLarge)
-        }
-    } else {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(contacts) { c ->
+    val filtered = remember(contacts, query) {
+        contacts.filter { DialerLogic.matchesQuery(query, it.name, it.number) }
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            singleLine = true,
+            placeholder = { Text("Search contacts", color = PicxyColors.TextMuted) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = PicxyColors.PureWhite,
+                unfocusedTextColor = PicxyColors.PureWhite,
+                focusedBorderColor = PicxyColors.OffWhite,
+                unfocusedBorderColor = PicxyColors.Hairline,
+                cursorColor = PicxyColors.PureWhite,
+                focusedContainerColor = PicxyColors.SurfaceDark,
+                unfocusedContainerColor = PicxyColors.SurfaceDark
+            )
+        )
+        if (filtered.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    if (contacts.isEmpty()) "No contacts" else "No matches",
+                    color = PicxyColors.TextMuted,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        } else {
+        LazyColumn(modifier = Modifier.weight(1f)) {
+            items(filtered) { c ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -411,7 +438,7 @@ private fun ContactsList(onCall: (String) -> Unit) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            c.name.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                            DialerLogic.initials(c.name),
                             style = MaterialTheme.typography.titleMedium,
                             color = PicxyColors.PureWhite
                         )
@@ -423,6 +450,7 @@ private fun ContactsList(onCall: (String) -> Unit) {
                     }
                 }
             }
+        }
         }
     }
 }
