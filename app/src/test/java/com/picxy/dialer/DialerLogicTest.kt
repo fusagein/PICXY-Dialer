@@ -49,6 +49,6 @@ class DialerLogicTest {
     @Test
     fun formatNumber_internationalKeepsPlus() {
         val s = DialerFormat.formatNumber("+3161234567")
-        assertTrue(s.startsWith("+31"), s)
+        assertTrue(s, s.startsWith("+31"))
     }
 }
