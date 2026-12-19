@@ -61,6 +61,11 @@ import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.vibrancy
+import com.picxy.dialer.ui.glass.GlassChip
+import com.picxy.dialer.ui.glass.GlassDialog
+import com.picxy.dialer.ui.glass.GlassTab
+import com.picxy.dialer.ui.glass.GlassTabBar
+import com.picxy.dialer.ui.glass.ProvideGlassBackdrop
 import com.picxy.dialer.ui.theme.PicxyColors
 import com.picxy.dialer.ui.theme.PicxyDialerTheme
 import kotlinx.coroutines.Dispatchers
@@ -204,6 +209,7 @@ fun DialerApp() {
         drawContent()
     }
 
+    ProvideGlassBackdrop(glassBackdrop) {
     Box(modifier = Modifier.fillMaxSize().background(PicxyColors.PureBlack)) {
         Column(
             modifier = Modifier
@@ -221,17 +227,12 @@ fun DialerApp() {
             ) {
                 Text("PICXY DIALER", style = MaterialTheme.typography.labelMedium, color = PicxyColors.TextSecondary)
                 if (Build.VERSION.SDK_INT >= 29 && roleManager != null && !isDefaultDialer) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(PicxyColors.SurfaceElevated)
-                            .clickable {
-                                runCatching { roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)) }
-                            }
-                            .padding(horizontal = 12.dp, vertical = 7.dp)
-                    ) {
-                        Text("Set as default", style = MaterialTheme.typography.labelSmall, color = PicxyColors.PureWhite)
-                    }
+                    GlassChip(
+                        label = "Set as default",
+                        onClick = {
+                            runCatching { roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)) }
+                        }
+                    )
                 }
             }
             Box(modifier = Modifier.fillMaxSize()) {
@@ -257,80 +258,53 @@ fun DialerApp() {
         }
 
         if (showRationale) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(PicxyColors.PureBlack.copy(alpha = 0.6f))
-                    .clickable { showRationale = false },
-                contentAlignment = Alignment.Center
+            GlassDialog(
+                onDismissRequest = { showRationale = false; pendingCall = null },
+                title = "Why we ask",
+                confirmLabel = "Continue",
+                onConfirm = { permLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE)) },
+                dismissLabel = "Not now"
             ) {
-                Column(
-                    modifier = Modifier
-                        .padding(horizontal = 32.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(PicxyColors.SurfaceDark)
-                        .padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    Text("Why we ask", style = MaterialTheme.typography.titleMedium, color = PicxyColors.PureWhite)
-                    Text(
-                        "PICXY Dialer needs the phone permission to place calls. Contacts and call history are read-only and stay on this device \u2014 nothing is ever uploaded.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = PicxyColors.TextSecondary
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(PicxyColors.PureWhite)
-                                .clickable {
-                                    showRationale = false
-                                    permLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE))
-                                }
-                                .padding(horizontal = 16.dp, vertical = 9.dp)
-                        ) {
-                            Text("Continue", style = MaterialTheme.typography.labelMedium, color = PicxyColors.PureBlack)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(PicxyColors.SurfaceElevated)
-                                .clickable {
-                                    showRationale = false
-                                    pendingCall = null
-                                }
-                                .padding(horizontal = 16.dp, vertical = 9.dp)
-                        ) {
-                            Text("Not now", style = MaterialTheme.typography.labelMedium, color = PicxyColors.TextSecondary)
-                        }
-                    }
-                }
+                Text(
+                    "PICXY Dialer needs the phone permission to place calls. Contacts and call history are read-only and stay on this device \u2014 nothing is ever uploaded.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = PicxyColors.TextSecondary
+                )
             }
         }
 
-        Row(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-                .drawBackdrop(
-                    backdrop = glassBackdrop,
-                    shape = { RoundedCornerShape(26.dp) },
-                    effects = {
-                        vibrancy()
-                        blur(6f.dp.toPx())
-                        lens(14f.dp.toPx(), 26f.dp.toPx())
-                    },
-                    onDrawSurface = { drawRect(PicxyColors.SurfaceElevated.copy(alpha = 0.55f)) }
-                ),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TabItem("Keypad", tab == DialerTab.KEYPAD, R.drawable.ic_tabler_phone) { tab = DialerTab.KEYPAD }
-            TabItem("Recents", tab == DialerTab.RECENTS, R.drawable.ic_tabler_clock) { tab = DialerTab.RECENTS }
-            TabItem("Contacts", tab == DialerTab.CONTACTS, R.drawable.ic_tabler_users) { tab = DialerTab.CONTACTS }
-        }
+        GlassTabBar(
+            tabs = listOf(
+                GlassTab("KEYPAD", "Keypad") { sel ->
+                    Image(
+                        painter = painterResource(R.drawable.ic_tabler_phone),
+                        contentDescription = "Keypad",
+                        modifier = Modifier.size(18.dp),
+                        colorFilter = ColorFilter.tint(if (sel) PicxyColors.PureWhite else PicxyColors.TextMuted)
+                    )
+                },
+                GlassTab("RECENTS", "Recents") { sel ->
+                    Image(
+                        painter = painterResource(R.drawable.ic_tabler_clock),
+                        contentDescription = "Recents",
+                        modifier = Modifier.size(18.dp),
+                        colorFilter = ColorFilter.tint(if (sel) PicxyColors.PureWhite else PicxyColors.TextMuted)
+                    )
+                },
+                GlassTab("CONTACTS", "Contacts") { sel ->
+                    Image(
+                        painter = painterResource(R.drawable.ic_tabler_users),
+                        contentDescription = "Contacts",
+                        modifier = Modifier.size(18.dp),
+                        colorFilter = ColorFilter.tint(if (sel) PicxyColors.PureWhite else PicxyColors.TextMuted)
+                    )
+                }
+            ),
+            selectedKey = tab.name,
+            onSelect = { key -> tab = DialerTab.valueOf(key) },
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+    }
     }
 }
 
